@@ -870,7 +870,7 @@ class Test_zonal_meridional_psi:
 
         a = 6378137  # Earth radius (m)
         g = 9.80665
-        da_scaling_factor = 2 * np.pi * a * np.cos(self.lat) / g
+        da_scaling_factor = 2 * np.pi * a * np.cos(np.deg2rad(self.lat)) / g
         np_dp_zonal = delta_pressure(ux_v_zonal.plev, ux_PS_zonal)
 
         da_dp_zonal = xr.DataArray(
