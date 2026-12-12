@@ -33,6 +33,7 @@ This release...
 
 Bug Fixes
 ^^^^^^^^^
+* Fix ``climatology_average`` with ``freq='season'`` returning zeros when any point has missing values, by computing the month-length weights per point by `Ali Ashter`_ in (:pr:`897`)
 * Fix bug inherited from NCL for Penman-Monteith constant in saturation_vapor_pressure_slope by `Cora Schneck`_ in (:pr:`880`)
 
 v2026.04.0 (April 21, 2026)
@@ -661,6 +662,7 @@ Maintenance
 .. _`Philip Chmielowiec`: https://github.com/philipc2
 .. _`AnshRoshan`: https://github.com/AnshRoshan
 .. _`Orhan Eroglu`: https://github.com/erogluorhan
+.. _`Ali Ashter`: https://github.com/alleyxd
 
 ..
     TEMPLATE

@@ -865,6 +865,35 @@ class Test_Climatology_Average:
         expected = climatology_average(self.monthly, freq='season')
         xr.testing.assert_equal(result, expected)
 
+    def test_seasonal_climatology_average_missing_values(self) -> None:
+        time = pd.date_range('2000-01-01', periods=36, freq='MS')
+        values = np.arange(36 * 4, dtype=float).reshape(36, 2, 2) % 17
+        values[:, 0, 0] = np.nan  # masked point, missing at every time
+        values[7, 1, 0] = np.nan  # a single missing month at another point
+        data = xr.DataArray(
+            values,
+            dims=('time', 'lat', 'lon'),
+            coords={'time': time, 'lat': [0.0, 1.0], 'lon': [0.0, 1.0]},
+        )
+        result = climatology_average(data, freq='season')
+
+        assert result.isel(lat=0, lon=0).isnull().all()
+        # every other point is the month-length weighted mean of its own valid months
+        seasons = {
+            'DJF': [12, 1, 2],
+            'JJA': [6, 7, 8],
+            'MAM': [3, 4, 5],
+            'SON': [9, 10, 11],
+        }
+        for lat, lon in [(0, 1), (1, 0), (1, 1)]:
+            point = data.isel(lat=lat, lon=lon)
+            for season, months in seasons.items():
+                valid = point.time.dt.month.isin(months) & point.notnull()
+                days = point.time.dt.days_in_month[valid]
+                expected = float((point[valid] * days).sum() / days.sum())
+                actual = float(result.sel(season=season).isel(lat=lat, lon=lon))
+                assert actual == pytest.approx(expected)
+
     @pytest.mark.parametrize(
         "name, dset, expected",
         [
