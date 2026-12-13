@@ -34,7 +34,10 @@ def fourier_filter(
         high frequency for cutting fourier transform, used by low_pass, band_pass, band_block. Defaults to 0.
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     low_pass : bool, optional
         runs a low_pass filter on the data if set to True. Defaults to False.
@@ -195,7 +198,10 @@ def fourier_low_pass(
         low frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
@@ -232,7 +238,10 @@ def fourier_high_pass(
         high frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
@@ -273,7 +282,10 @@ def fourier_band_pass(
         high frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
@@ -315,7 +327,10 @@ def fourier_band_block(
         high frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
