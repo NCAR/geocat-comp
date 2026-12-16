@@ -20,7 +20,7 @@ Breaking Changes
 
 Bug Fixes
 ^^^^^^^^^
-* Fix ``relhum`` raising ``IndexError`` when any temperature is missing (NaN); those points now return NaN, by `Ali Ashter`_ in (:pr:`XXX`)
+* Fix ``relhum`` raising ``IndexError`` when any temperature is missing (NaN); those points now return NaN, by `Ali Ashter`_ in (:pr:`902`)
 
 Internal Changes
 ^^^^^^^^^^^^^^^^
