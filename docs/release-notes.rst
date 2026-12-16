@@ -20,6 +20,7 @@ Breaking Changes
 
 Bug Fixes
 ^^^^^^^^^
+* Fix ``relhum`` raising ``IndexError`` when any temperature is missing (NaN); those points now return NaN, by `Ali Ashter`_ in (:pr:`XXX`)
 
 Internal Changes
 ^^^^^^^^^^^^^^^^
@@ -661,6 +662,7 @@ Maintenance
 .. _`Philip Chmielowiec`: https://github.com/philipc2
 .. _`AnshRoshan`: https://github.com/AnshRoshan
 .. _`Orhan Eroglu`: https://github.com/erogluorhan
+.. _`Ali Ashter`: https://github.com/alleyxd
 
 ..
     TEMPLATE
