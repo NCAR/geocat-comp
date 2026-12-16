@@ -387,6 +387,16 @@ class Test_relhum:
             atol=0.1,
         )
 
+    def test_missing_temperature(self) -> None:
+        t = np.asarray(self.t_def)
+        t[[0, 5]] = np.nan
+        expected = np.asarray(self.rh_gt_2, dtype=float)
+        expected[[0, 5]] = np.nan
+
+        for temperature in (t, xr.DataArray(t)):
+            result = relhum(temperature, self.q_def, self.p_def)
+            assert np.allclose(result, expected, atol=0.1, equal_nan=True)
+
 
 class Test_relhum_water:
     rh_gt_1 = 46.3574
