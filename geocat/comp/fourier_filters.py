@@ -34,7 +34,10 @@ def fourier_filter(
         high frequency for cutting fourier transform, used by low_pass, band_pass, band_block. Defaults to 0.
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     low_pass : bool, optional
         runs a low_pass filter on the data if set to True. Defaults to False.
@@ -126,9 +129,11 @@ def fourier_filter(
     >>> axs[1].plot(np.imag(no_tide)[start:end])
     >>> fig.show()
     """
-    resolution = frequency / len(signal)
-    signal = np.swapaxes(signal, time_axis, 0)
-    res_fft = np.fft.fft(signal, axis=0)
+    is_xr = isinstance(signal, xr.DataArray)
+    signal_data = signal.data if is_xr else signal
+    signal_data = np.swapaxes(signal_data, time_axis, 0)
+    resolution = frequency / len(signal_data)
+    res_fft = np.fft.fft(signal_data, axis=0)
     cfl_index = m.floor(cutoff_frequency_low / resolution)
     cfln_index = 1 - cfl_index
     cfh_index = m.ceil(cutoff_frequency_high / resolution)
@@ -165,7 +170,7 @@ def fourier_filter(
     result = np.fft.ifft(res_fft, axis=0)
     result = np.real(result)
     result = np.swapaxes(result, time_axis, 0)
-    if type(signal) is xr.DataArray:
+    if is_xr:
         xr_result = signal.copy()
         xr_result.data = result
         result = xr_result
@@ -193,7 +198,10 @@ def fourier_low_pass(
         low frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
@@ -230,7 +238,10 @@ def fourier_high_pass(
         high frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
@@ -271,7 +282,10 @@ def fourier_band_pass(
         high frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
@@ -313,7 +327,10 @@ def fourier_band_block(
         high frequency for cutting fourier transform
 
     time_axis : int, optional
-        the time axis of the data set. Defaults to 0.
+        the time axis of the data set. Defaults to 0. For Dask-backed
+        :class:`xarray.DataArray` inputs, this axis must be contained in a
+        single chunk (for example, via
+        ``signal.chunk({signal.dims[time_axis]: -1})``).
 
     Returns
     -------
