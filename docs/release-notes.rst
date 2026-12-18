@@ -34,6 +34,7 @@ This release has updates to fix bug inherited from NCL for Penman-Monteith const
 Bug Fixes
 ^^^^^^^^^
 * Fix bug inherited from NCL for Penman-Monteith constant in saturation_vapor_pressure_slope by `Cora Schneck`_ in (:pr:`880`)
+* Fix ``meteorology.zonal_meridional_psi`` scaling the streamfunction with the cosine of the latitude in degrees instead of radians by `Mohith Kumar`_ in (:pr:`895`)
 
 Internal Changes
 ^^^^^^^^^^^^^^^^
@@ -665,6 +666,7 @@ Maintenance
 .. _`Philip Chmielowiec`: https://github.com/philipc2
 .. _`AnshRoshan`: https://github.com/AnshRoshan
 .. _`Orhan Eroglu`: https://github.com/erogluorhan
+.. _`Mohith Kumar`: https://github.com/Mohith-Kumar28
 
 ..
     TEMPLATE

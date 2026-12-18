@@ -1547,7 +1547,8 @@ def zonal_meridional_psi(
         da_mpsi = integrand.cumsum(dim="plev").isel({"plev": slice(None, None, -1)})
 
     # apply scaling factor
-    da_scaling_factor = 2 * np.pi * a * np.cos(lats) / g
+    # `lats` is in degrees, so it must be converted to radians before the cosine
+    da_scaling_factor = 2 * np.pi * a * np.cos(np.deg2rad(lats)) / g
     da_mpsi = da_mpsi * da_scaling_factor
 
     # metadata
