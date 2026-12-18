@@ -35,6 +35,10 @@ Bug Fixes
 ^^^^^^^^^
 * Fix bug inherited from NCL for Penman-Monteith constant in saturation_vapor_pressure_slope by `Cora Schneck`_ in (:pr:`880`)
 
+Internal Changes
+^^^^^^^^^^^^^^^^
+* Remove creds from ASV workflows by `Cora Schneck`_ in (:pr:`898`)
+
 v2026.04.0 (April 21, 2026)
 ------------------------
 This release has updates to fix upstream testing, setup dependabot cooldown, updates to the PR template, moves data files for testing into a new subdirectory, and updates the github release notes template
