@@ -202,7 +202,10 @@ def gradient(
     Returns
     -------
     gradients : list of :class:`numpy.ndarray`, list of :class:`xarray.DataArray`
-        longitudinal and latitudinal gradients calculated using th WGS84 geoid.
+        For data arranged by latitude and longitude, the first gradient is
+        meridional (northward, along axis 0) and the second is zonal
+        (eastward, along axis 1). Distances are calculated on the WGS84
+        ellipsoid. Unpack the result as ``df_dy, df_dx = gradient(data)``.
 
     See Also
     --------

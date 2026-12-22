@@ -26,6 +26,20 @@ class Test_Gradient:
     def lat_lon_meshgrid(self, test_data_xr):
         return np.meshgrid(test_data_xr.coords["lon"], test_data_xr.coords["lat"])
 
+    def test_gradient_component_order(self):
+        lat = np.array([5.0, 15.0, 25.0])
+        lon = np.array([60.0, 70.0, 80.0, 90.0])
+        longitude, latitude = np.meshgrid(lon, lat)
+
+        # Each field varies along only one geographic direction.
+        dlat_dy, dlat_dx = gradient(latitude, lon, lat)
+        dlon_dy, dlon_dx = gradient(longitude, lon, lat)
+
+        assert np.all(dlat_dy > 0)
+        np.testing.assert_array_equal(dlat_dx, 0)
+        np.testing.assert_array_equal(dlon_dy, 0)
+        assert np.all(dlon_dx > 0)
+
     def test_gradient_xr(self, test_data_xr, expected_results) -> None:
         actual_result = gradient(test_data_xr)
         np.testing.assert_almost_equal(
