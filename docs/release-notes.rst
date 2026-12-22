@@ -26,7 +26,8 @@ Internal Changes
 
 Documentation
 ^^^^^^^^^^^^^
-* Clarify the component order of ``gradient`` and correct the wind and moisture derivatives in the vertically integrated moisture flux convergence example by `sushu0`_ in (:issue:`888`)
+
+* Clarify the component order of ``gradient`` and correct the wind and moisture derivatives in the vertically integrated moisture flux convergence example by `sushu0`_ in (:pr:`903`)
 
 v2026.11.0 (November 16, 2016)
 ------------------------
