@@ -26,6 +26,9 @@ Internal Changes
 
 Documentation
 ^^^^^^^^^^^^^
+* Clarify that ``relhum``, ``relhum_water``, and ``relhum_ice`` take specific
+  humidity, and document the conversion from a dry-air mixing ratio, by
+  `woahwhattheheck`_ in (:pr:`904`)
 
 v2026.11.0 (November 16, 2016)
 ------------------------
@@ -665,6 +668,7 @@ Maintenance
 .. _`Philip Chmielowiec`: https://github.com/philipc2
 .. _`AnshRoshan`: https://github.com/AnshRoshan
 .. _`Orhan Eroglu`: https://github.com/erogluorhan
+.. _`woahwhattheheck`: https://github.com/woahwhattheheck
 
 ..
     TEMPLATE
