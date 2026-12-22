@@ -411,6 +411,27 @@ class Test_relhum_ice:
         assert np.allclose(relhum_ice(tk, w, p), self.rh_gt_1, atol=0.1)
 
 
+def test_relhum_saturation_from_dry_air_mixing_ratio() -> None:
+    # These saturation vapor pressures are in Pa. The tabulated routine uses
+    # its 303.16 K entry; the water and ice formulas coincide at 273.15 K.
+    pressure = np.array([60000.0, 80000.0, 100000.0])
+    for relative_humidity, temperature, vapor_pressure in (
+        (relhum, 303.16, 4243.0),
+        (relhum_water, 273.15, 611.28),
+        (relhum_ice, 273.15, 611.28),
+    ):
+        temp = np.full_like(pressure, temperature)
+        dry_air_ratio = 0.622 * vapor_pressure / (pressure - vapor_pressure)
+        specific_humidity = dry_air_ratio / (1 + dry_air_ratio)
+        np.testing.assert_allclose(
+            relative_humidity(temp, specific_humidity, pressure),
+            100,
+            rtol=0,
+            atol=1e-10,
+        )
+
+
+
 class Test_actual_saturation_vapor_pressure:
     # set up ground truths
     temp_gt = np.arange(1, 101, 1)
