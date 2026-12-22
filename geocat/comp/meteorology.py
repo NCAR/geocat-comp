@@ -99,7 +99,7 @@ def _relhum_ice(
     p: typing.Union[xr.DataArray, np.ndarray],
 ) -> typing.Union[xr.DataArray, np.ndarray]:
     """Calculates relative humidity with respect to ice, given temperature,
-    mixing ratio, and pressure.
+    specific humidity, and pressure.
 
     Notes and Correspondence: "Improved Magnus Form Approximation of Saturation Vapor Pressure"
     Oleg A. Alduchov and Robert E. Eskridge
@@ -115,7 +115,9 @@ def _relhum_ice(
         Temperature in Kelvin
 
     w : :class:`xarray.DataArray`, ndarray
-        Mixing ratio in kg/kg. Must have the same dimensions as ``temperature``
+        Specific humidity in kg/kg (mass of water vapor per mass of moist air).
+        For a dry-air mixing ratio ``w``, pass ``w / (1 + w)``.
+        Must have the same dimensions as ``temperature``.
 
     p : :class:`xarray.DataArray`, ndarray
         Pressure in Pa. Must have the same dimensions as ``temperature``
@@ -172,17 +174,11 @@ def _relhum_water(
     p: typing.Union[xr.DataArray, np.ndarray],
 ) -> typing.Union[xr.DataArray, np.ndarray]:
     """Calculates relative humidity with respect to water, given temperature,
-    mixing ratio, and pressure.
+    specific humidity, and pressure.
 
-    Definition of mixing ratio if:
-
-    - ``es``  - is the saturation mixing ratio
-    - ``ep``  - is the ratio of the molecular weights of water vapor to dry air
-    - ``p``   - is the atmospheric pressure
-    - ``rh``  - is the relative humidity (given as a percent)
-
-    .. math::
-        rh =  100*  q / ( (ep*es)/(p-es) )
+    The calculation uses ``100 * q / q_s``, where ``q`` is specific humidity and
+    ``q_s = 0.622 * e_s / (p - 0.378 * e_s)`` is saturation specific humidity.
+    Use the same pressure units for ``p`` and saturation vapor pressure ``e_s``.
 
     Notes and Correspondence: "Improved Magnus Form Approximation of Saturation Vapor Pressure"
     Oleg A. Alduchov and Robert E. Eskridge
@@ -198,7 +194,9 @@ def _relhum_water(
         Temperature in Kelvin
 
     w : :class:`xarray.DataArray`, ndarray, :obj:`list`, :obj:`float`
-        Mixing ratio in kg/kg. Must have the same dimensions as ``temperature``
+        Specific humidity in kg/kg (mass of water vapor per mass of moist air).
+        For a dry-air mixing ratio ``w``, pass ``w / (1 + w)``.
+        Must have the same dimensions as ``temperature``.
 
     p : :class:`xarray.DataArray`, ndarray, :obj:`list`, :obj:`float`
         Pressure in Pa. Must have the same dimensions as ``temperature``
@@ -496,8 +494,11 @@ def relhum(
     mixing_ratio: typing.Union[np.ndarray, xr.DataArray, list, float],
     pressure: typing.Union[np.ndarray, xr.DataArray, list, float],
 ) -> typing.Union[np.ndarray, xr.DataArray]:
-    """This function calculates the relative humidity given temperature, mixing
-    ratio, and pressure.
+    """Calculates relative humidity given temperature, specific humidity, and pressure.
+
+    The calculation uses ``100 * q / q_s``, where ``q`` is specific humidity and
+    ``q_s = 0.622 * e_s / (p - 0.378 * e_s)`` is saturation specific humidity.
+    Use the same pressure units for ``p`` and saturation vapor pressure ``e_s``.
 
     "Improved Magnus' Form Approx. of Saturation Vapor pressure"
     Oleg A. Alduchov and Robert E. Eskridge
@@ -509,7 +510,9 @@ def relhum(
         Temperature in Kelvin
 
     mixing_ratio : ndarray, :class:`xarray.DataArray`, :obj:`list`, or :obj:`float`
-        Mixing ratio in kg/kg. Must have the same dimensions as ``temperature``
+        Specific humidity in kg/kg (mass of water vapor per mass of moist air).
+        For a dry-air mixing ratio ``w``, pass ``w / (1 + w)``.
+        Must have the same dimensions as ``temperature``.
 
     pressure : ndarray, :class:`xarray.DataArray`, :obj:`list`, or :obj:`float`
         Pressure in Pa. Must have the same dimensions as ``temperature``
@@ -603,7 +606,11 @@ def relhum_ice(
     pressure: typing.Union[xr.DataArray, np.ndarray, list, float],
 ) -> typing.Union[xr.DataArray, np.ndarray, list, float]:
     """Calculates relative humidity with respect to ice, given temperature,
-    mixing ratio, and pressure.
+    specific humidity, and pressure.
+
+    The calculation uses ``100 * q / q_s``, where ``q`` is specific humidity and
+    ``q_s = 0.622 * e_s / (p - 0.378 * e_s)`` is saturation specific humidity.
+    Use the same pressure units for ``p`` and saturation vapor pressure ``e_s``.
 
     "Improved Magnus' Form Approx. of Saturation Vapor pressure"
     Oleg A. Alduchov and Robert E. Eskridge
@@ -615,7 +622,9 @@ def relhum_ice(
         Temperature in Kelvin
 
     mixing_ratio : :class:`xarray.DataArray`, ndarray, :obj:`list`, or :obj:`float`
-        Mixing ratio in kg/kg. Must be same type and have the same dimensions as ``temperature``
+        Specific humidity in kg/kg (mass of water vapor per mass of moist air).
+        For a dry-air mixing ratio ``w``, pass ``w / (1 + w)``.
+        Must have the same type and dimensions as ``temperature``.
 
     pressure : :class:`xarray.DataArray`, ndarray, :obj:`list`, or :obj:`float`
         Pressure in Pa. Must be same type and have the same dimensions as ``temperature``
@@ -695,17 +704,11 @@ def relhum_water(
     pressure: typing.Union[xr.DataArray, np.ndarray, list, float],
 ) -> typing.Union[xr.DataArray, np.ndarray, list, float]:
     """Calculates relative humidity with respect to water, given temperature,
-    mixing ratio, and pressure.
+    specific humidity, and pressure.
 
-    Definition of mixing ratio if:
-
-    - `es`  - is the saturation mixing ratio
-    - `ep`  - is the ratio of the molecular weights of water vapor to dry air
-    - `p`   - is the atmospheric pressure
-    - `rh`  - is the relative humidity (given as a percent)
-
-    .. math::
-        rh =  100  q / ( (ep*es)/(p-es) )
+    The calculation uses ``100 * q / q_s``, where ``q`` is specific humidity and
+    ``q_s = 0.622 * e_s / (p - 0.378 * e_s)`` is saturation specific humidity.
+    Use the same pressure units for ``p`` and saturation vapor pressure ``e_s``.
 
     Parameters
     ----------
@@ -713,7 +716,9 @@ def relhum_water(
         Temperature in Kelvin
 
     mixing_ratio : :class:`xarray.DataArray`, ndarray, :obj:`list`, or :obj:`float`
-        Mixing ratio in kg/kg. Must be same type and have the same dimensions as ``temperature``
+        Specific humidity in kg/kg (mass of water vapor per mass of moist air).
+        For a dry-air mixing ratio ``w``, pass ``w / (1 + w)``.
+        Must have the same type and dimensions as ``temperature``.
 
     pressure : :class:`xarray.DataArray`, ndarray, :obj:`list`, or :obj:`float`
         Pressure in Pa. Must be same type and have the same dimensions as ``temperature``
