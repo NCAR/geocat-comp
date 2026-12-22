@@ -431,7 +431,6 @@ def test_relhum_saturation_from_dry_air_mixing_ratio() -> None:
         )
 
 
-
 class Test_actual_saturation_vapor_pressure:
     # set up ground truths
     temp_gt = np.arange(1, 101, 1)
