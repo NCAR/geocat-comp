@@ -103,9 +103,15 @@ class Bench_delta_pressure:
     def setup(self):
         self.pressure_lev = np.array([1, 5, 100, 1000], dtype=np.float64)
         self.surface_pressure_scalar = 1018.0
+        self.surface_pressure_3D = np.linspace(500.0, 1050.0, 60000).reshape(
+            3, 100, 200
+        )
 
     def time_delta_pressure(self):
         delta_pressure(self.pressure_lev, self.surface_pressure_scalar)
+
+    def time_delta_pressure_3D(self):
+        delta_pressure(self.pressure_lev, self.surface_pressure_3D)
 
 
 class Bench_zonal_meridional_mpsi:
