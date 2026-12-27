@@ -315,6 +315,32 @@ class Test_Month_to_Season:
         season_ds = month_to_season(self.ds3, season)
         assert season_ds["my_var"].size == nyears_of_data
 
+    @pytest.mark.parametrize("use_cftime", [False, True])
+    @pytest.mark.parametrize(
+        "start, season, expected_time, expected",
+        [
+            # Dec-Nov years: every DJF is complete
+            ('2000-12', 'DJF', ['2001-01', '2002-01'], [5.0, 5.0]),
+            ('2000-12', 'NDJ', ['2000-12', '2001-12'], [6.5, 8.0]),
+            # Oct-Sep (water) years: every DJF and NDJ is complete
+            ('2000-10', 'DJF', ['2001-01', '2002-01'], [5.0, 5.0]),
+            ('2000-10', 'NDJ', ['2000-12', '2001-12'], [8.0, 8.0]),
+            # Jul-Jun years: the JJA with only the last June is dropped
+            ('2000-07', 'JJA', ['2000-07', '2001-07'], [7.5, 7.0]),
+            # Jan-Dec years: the DJF with only the last December is dropped
+            ('2000-01', 'DJF', ['2000-01', '2001-01'], [1.5, 5.0]),
+            ('2000-01', 'NDJ', ['2000-12', '2001-12'], [8.0, 11.5]),
+        ],
+    )
+    def test_month_to_season_start_month(
+        self, start, season, expected_time, expected, use_cftime
+    ) -> None:
+        time = xr.date_range(start, periods=24, freq='MS', use_cftime=use_cftime)
+        da = xr.DataArray(time.month.astype(float), coords={'time': time}, dims='time')
+        result = month_to_season(da, season)
+        assert result.time.dt.strftime('%Y-%m').values.tolist() == expected_time
+        np.testing.assert_allclose(result, expected)
+
     @pytest.mark.parametrize(
         "name, dataset, time_coordinate, var_name, expected",
         [
