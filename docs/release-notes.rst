@@ -20,6 +20,7 @@ Breaking Changes
 
 Bug Fixes
 ^^^^^^^^^
+* Fix ``month_to_season`` dropping a month from "DJF" or "NDJ" for data that does not start in January by `Jan Rusak`_ in (:pr:`906`)
 
 Internal Changes
 ^^^^^^^^^^^^^^^^
@@ -665,6 +666,7 @@ Maintenance
 .. _`Philip Chmielowiec`: https://github.com/philipc2
 .. _`AnshRoshan`: https://github.com/AnshRoshan
 .. _`Orhan Eroglu`: https://github.com/erogluorhan
+.. _`Jan Rusak`: https://github.com/JRusak
 
 ..
     TEMPLATE
