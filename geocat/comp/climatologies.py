@@ -311,15 +311,6 @@ def month_to_season(
         {time_coord_name: dset[time_coord_name].dt.month.isin(months)}
     )
 
-    if (
-        season == 'DJF'
-    ):  # For this season, the last "mean" will be the value for Dec so we drop the last month
-        data_filter = data_filter.isel({time_coord_name: slice(None, -1)})
-    elif (
-        season == 'NDJ'
-    ):  # For this season, the first "mean" will be the value for Jan so we drop the first month
-        data_filter = data_filter.isel({time_coord_name: slice(1, None)})
-
     # Group the months into three and take the mean
     means = data_filter.resample({time_coord_name: quarter}).mean(keep_attrs=keep_attrs)
     # Set offset for supported array formats
@@ -336,9 +327,18 @@ def month_to_season(
             f"unsupported array type - {type(means.indexes[time_coord_name])}. Valid types include: (xr.coding.cftimeindex.CFTimeIndex, pandas.core.indexes.datetimes.DatetimeIndex)"
         )
 
-    # The line above tries to take the mean for all quarters even if there is not data for some of them
-    # Therefore, we must filter out the NaNs
-    return means.sel({time_coord_name: means[time_coord_name].dt.month == months[1]})
+    # The mean is taken for all quarters even if there is no data for some of them, and
+    # seasons at either end of the data may be missing their middle month. Only keep the
+    # seasons whose middle month, i.e. the timestamp, is in the original data.
+    time = dset[time_coord_name]
+    middle_month_years = time.dt.year[time.dt.month == months[1]]
+    season_time = means[time_coord_name]
+    return means.sel(
+        {
+            time_coord_name: (season_time.dt.month == months[1])
+            & season_time.dt.year.isin(middle_month_years)
+        }
+    )
 
 
 def calendar_average(
