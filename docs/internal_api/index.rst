@@ -53,7 +53,7 @@ Internal Functionality Helpers
 
    geocat.comp.interpolation._post_interp_multidim
 
-   geocat.comp.meteorology._delta_pressure1D
+   geocat.comp.meteorology._delta_pressure
 
    geocat.comp.meteorology._dewtemp
 
