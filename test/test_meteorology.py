@@ -702,6 +702,44 @@ class Test_Delta_Pressure:
         assert np.nansum(delta_p) == (surface_pressure_adjusted - min(pressure_lev))
         assert np.sum(np.isnan(delta_p)) == 2
 
+    @pytest.mark.parametrize("surface_pressure", [710.0, 725.0])
+    def test_delta_pressure_only_top_layer_above_surface(
+        self, surface_pressure
+    ) -> None:
+        pressure_lev = np.array([700.0, 750.0, 800.0, 850.0, 900.0, 950.0, 1000.0])
+        expected = np.full(7, np.nan)
+        expected[0] = surface_pressure - 700.0
+        np.testing.assert_array_equal(
+            delta_pressure(pressure_lev, surface_pressure), expected
+        )
+        np.testing.assert_array_equal(
+            delta_pressure(pressure_lev[::-1], surface_pressure), expected[::-1]
+        )
+
+    @pytest.mark.parametrize("descending", [False, True])
+    def test_delta_pressure_multidimensional_matches_scalar(self, descending) -> None:
+        pressure_lev = np.array([300.0, 400.0, 500.0, 700.0, 850.0, 925.0, 1000.0])
+        if descending:
+            pressure_lev = pressure_lev[::-1]
+        # includes values exactly on levels and midpoints
+        surface_pressure = np.linspace(300.0, 1050.0, 61)[1:].reshape(3, 4, 5)
+        result = delta_pressure(pressure_lev, surface_pressure)
+        for index in np.ndindex(surface_pressure.shape):
+            np.testing.assert_array_equal(
+                result[index], delta_pressure(pressure_lev, surface_pressure[index])
+            )
+        np.testing.assert_allclose(
+            np.nansum(result, axis=-1), surface_pressure - 300.0, rtol=1e-12
+        )
+
+    @pytest.mark.parametrize(
+        "surface_pressure",
+        [np.array([1018.0, np.nan]), np.ma.masked_equal([1018.0, 900.0], 900.0)],
+    )
+    def test_missing_surface_pressure_error(self, surface_pressure) -> None:
+        with pytest.raises(ValueError):
+            delta_pressure(self.pressure_lev, surface_pressure)
+
     def test_negative_pressure_error(self) -> None:
         pressure_lev_negative = self.pressure_lev.copy()
         pressure_lev_negative[0] = -5

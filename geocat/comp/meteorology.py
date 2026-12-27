@@ -1178,13 +1178,13 @@ def saturation_vapor_pressure_slope(
     return svp_slope
 
 
-def _delta_pressure1D(pressure_lev, surface_pressure, pressure_top):
+def _delta_pressure(pressure_lev, surface_pressure, pressure_top):
     """Helper function for `delta_pressure`. Calculates the pressure layer
     thickness, i.e. the change in pressure (delta pressure), for each layer
-    in a one-dimensional pressure level array taking into account a
-    specified surface pressure.
+    in a one-dimensional pressure level array taking into account the
+    specified surface pressure(s).
 
-    Returns an array of length matching `pressure_lev`.
+    Returns an array of shape ``surface_pressure.shape + pressure_lev.shape``.
 
     Parameters
     ----------
@@ -1192,8 +1192,8 @@ def _delta_pressure1D(pressure_lev, surface_pressure, pressure_top):
         The pressure level array. May be in ascending or descending order.
         Must have the same units as `surface_pressure`.
 
-    surface_pressure : :class:`float`
-        The scalar surface pressure. Must have the same units as
+    surface_pressure : :class:`numpy.ndarray`
+        The surface pressure(s), of any shape. Must have the same units as
         `pressure_lev`.
 
     pressure_top : :class:`float`
@@ -1203,8 +1203,8 @@ def _delta_pressure1D(pressure_lev, surface_pressure, pressure_top):
     Returns
     -------
     delta_pressure : :class:`numpy.ndarray`
-        The pressure layer thickness array. Shares dimensions and units of
-        `pressure_lev`.
+        The pressure layer thickness array. Shares units with `pressure_lev`.
+        Layers below the surface are NaN.
     """
 
     # Safety checks
@@ -1213,46 +1213,47 @@ def _delta_pressure1D(pressure_lev, surface_pressure, pressure_top):
             "`pressure_lev` values must all be greater than or equal to 0."
         )
 
-    if pressure_top > surface_pressure:
+    if np.any(pressure_top > surface_pressure):
         raise ValueError(
             "`surface_pressure` must be greater than minimum `pressure_lev` value."
         )
+
+    if not np.all(surface_pressure > 0):  # also catches NaN
+        raise ValueError("`surface_pressure` must be positive and not missing.")
 
     # Sort so pressure increases (array goes from top of atmosphere to bottom)
     is_pressuredecreasing = pressure_lev[1] < pressure_lev[0]
     if is_pressuredecreasing:
         pressure_lev = np.flip(pressure_lev)
+    nlev = len(pressure_lev)
 
-    # Calculate delta pressure
-    delta_pressure = np.full_like(pressure_lev, np.nan, dtype=float)
+    # Boundaries between layers, and the thickness of layers that lie entirely
+    # above the surface. These are the same for every column.
+    midpoints = (pressure_lev[1:] + pressure_lev[:-1]) / 2
+    thickness = np.full(nlev, np.nan)
+    thickness[0] = midpoints[0] - pressure_top
+    thickness[1:-1] = (pressure_lev[2:] - pressure_lev[:-2]) / 2
 
-    # Determine which layers to calculate thickness for based upon midpoints
-    midpoints = np.array((pressure_lev + np.roll(pressure_lev, shift=1)) / 2.0)
-    midpoints[0] = 0.0
-    [indices] = np.nonzero(midpoints < surface_pressure)
+    # The bottom layer is the last one whose top is above the surface
+    bottom = np.searchsorted(midpoints, surface_pressure, side="left")
 
-    start_level = min(indices)
-    end_level = max(indices)
-
-    delta_pressure[start_level] = (
-        pressure_lev[start_level] + pressure_lev[start_level + 1]
-    ) / 2 - pressure_top  # top level
-
-    delta_pressure[start_level + 1 : end_level] = [
-        (a - b) / 2
-        for a, b in zip(
-            pressure_lev[start_level + 2 : end_level + 1],
-            pressure_lev[start_level:end_level],
-        )
-    ]  # delta p_k = p_{k+1/2} - p_{k-1/2}
-
-    delta_pressure[end_level] = (
-        surface_pressure - (pressure_lev[end_level] + pressure_lev[end_level - 1]) / 2
-    )  # bottom level
-
-    # Return delta_pressure to original order
+    # Row i holds the thicknesses for a column whose bottom layer is i
+    columns = np.where(
+        np.arange(nlev) < np.arange(nlev)[:, np.newaxis], thickness, np.nan
+    )
     if is_pressuredecreasing:
-        delta_pressure = np.flip(delta_pressure)
+        columns = np.flip(columns, axis=1)
+    delta_pressure = columns[bottom]
+
+    # The bottom layer ends at the surface
+    layer_top = np.where(bottom > 0, midpoints[np.maximum(bottom - 1, 0)], pressure_top)
+    position = nlev - 1 - bottom if is_pressuredecreasing else bottom
+    np.put_along_axis(
+        delta_pressure,
+        position[..., np.newaxis],
+        (surface_pressure - layer_top)[..., np.newaxis],
+        axis=-1,
+    )
 
     return delta_pressure
 
@@ -1323,29 +1324,18 @@ def delta_pressure(pressure_lev, surface_pressure, pressure_top=None):
 
     # get or calculate pressure_top
     if pressure_top is None:
-        pressure_top = pressure_lev.min()
+        pressure_top = np.asarray(pressure_lev).min()
     else:
         if pressure_top > pressure_lev.min():
             raise ValueError("pressure_top must be <= min(pressure_lev)")
 
+    if np.ma.is_masked(surface_pressure):
+        raise ValueError("`surface_pressure` must not contain masked values.")
+
     # Calculate delta pressure
-    if np.isscalar(surface_pressure):  # scalar case
-        delta_pressure = _delta_pressure1D(pressure_lev, surface_pressure, pressure_top)
-    else:  # multi-dimensional cases
-        shape = surface_pressure.shape
-        delta_pressure_shape = shape + (
-            len(pressure_lev),
-        )  # preserve shape for reshaping
-
-        surface_pressure_flattened = np.ravel(
-            surface_pressure
-        )  # flatten to avoid nested for loops
-        delta_pressure = [
-            _delta_pressure1D(pressure_lev, e, pressure_top)
-            for e in surface_pressure_flattened
-        ]
-
-        delta_pressure = np.array(delta_pressure).reshape(delta_pressure_shape)
+    delta_pressure = _delta_pressure(
+        np.asarray(pressure_lev), np.asarray(surface_pressure), pressure_top
+    )
 
     # If passed in an Xarray array, return an Xarray array
     # Change this to return a dataset that has both surface pressure and delta pressure?
