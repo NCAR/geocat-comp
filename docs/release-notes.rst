@@ -20,9 +20,11 @@ Breaking Changes
 
 Bug Fixes
 ^^^^^^^^^
+* Fix ``delta_pressure`` thickness when only the top layer is above the surface by `Sharique Raza`_ in (:pr:`907`)
 
 Internal Changes
 ^^^^^^^^^^^^^^^^
+* Improve performance of ``delta_pressure`` for multi-dimensional surface pressure by `Sharique Raza`_ in (:pr:`907`)
 
 Documentation
 ^^^^^^^^^^^^^
@@ -665,6 +667,7 @@ Maintenance
 .. _`Philip Chmielowiec`: https://github.com/philipc2
 .. _`AnshRoshan`: https://github.com/AnshRoshan
 .. _`Orhan Eroglu`: https://github.com/erogluorhan
+.. _`Sharique Raza`: https://github.com/Sharq11
 
 ..
     TEMPLATE
