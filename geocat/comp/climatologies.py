@@ -627,18 +627,24 @@ def climatology_average(
             # Filter data to only contain the months of interest
             dset_filter = dset.sel({time_dim: dset[time_dim].dt.month.isin(months)})
 
-            # Calculate monthly average before calculating seasonal climatologies
-            dset_filter = (
-                dset_filter.resample({time_dim: frequency})
-                .mean(keep_attrs=keep_attrs)
-                .dropna(time_dim)
+            # Calculate monthly average before calculating seasonal climatologies.
+            # Resampling adds the months between seasons back, as all-NaN steps.
+            dset_filter = dset_filter.resample({time_dim: frequency}).mean(
+                keep_attrs=keep_attrs
+            )
+            dset_filter = dset_filter.sel(
+                {time_dim: dset_filter[time_dim].dt.month.isin(months)}
             )
 
-            # Compute the weights for the months in each season so that the
-            # seasonal averages account for months being of different lengths
+            # Weight each month by its length so that the seasonal averages account
+            # for months being of different lengths. The weights are normalized per
+            # point over the months that have data, so missing values at one point
+            # do not drop that month everywhere else.
             month_length = dset_filter[time_dim].dt.days_in_month
-            weights = month_length / month_length.sum()
-            climatology = (dset_filter * weights).sum(dim=time_dim)
+            weights = dset_filter.notnull() * month_length
+            climatology = (dset_filter * month_length).sum(
+                dim=time_dim, min_count=1
+            ) / weights.sum(dim=time_dim)
 
             seasonal_climates.append(climatology)
         dset = xr.concat(seasonal_climates, dim='season')
